@@ -16,6 +16,9 @@
         <form action="{{ route('products.index') }}" method="GET" class="flex gap-2">
             @if(request('category')) <input type="hidden" name="category" value="{{ request('category') }}"> @endif
             @if(request('sort')) <input type="hidden" name="sort" value="{{ request('sort') }}"> @endif
+            @if(request('min_price')) <input type="hidden" name="min_price" value="{{ request('min_price') }}"> @endif
+            @if(request('max_price')) <input type="hidden" name="max_price" value="{{ request('max_price') }}"> @endif
+            @if(request()->boolean('in_stock')) <input type="hidden" name="in_stock" value="1"> @endif
             <input type="text" name="search" value="{{ request('search') }}"
                    placeholder="Cari produk..."
                    class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-mandar-500 w-48">
@@ -52,6 +55,9 @@
                     <form action="{{ route('products.index') }}" method="GET">
                         @if(request('category')) <input type="hidden" name="category" value="{{ request('category') }}"> @endif
                         @if(request('search')) <input type="hidden" name="search" value="{{ request('search') }}"> @endif
+                        @if(request('min_price')) <input type="hidden" name="min_price" value="{{ request('min_price') }}"> @endif
+                        @if(request('max_price')) <input type="hidden" name="max_price" value="{{ request('max_price') }}"> @endif
+                        @if(request()->boolean('in_stock')) <input type="hidden" name="in_stock" value="1"> @endif
                         <select name="sort" onchange="this.form.submit()"
                                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-mandar-500">
                             <option value="newest" {{ request('sort', 'newest') === 'newest' ? 'selected' : '' }}>Terbaru</option>
@@ -60,6 +66,24 @@
                         </select>
                     </form>
                 </div>
+
+                <form action="{{ route('products.index') }}" method="GET" class="border-t border-gray-100 mt-4 pt-4 space-y-3">
+                    @if(request('category')) <input type="hidden" name="category" value="{{ request('category') }}"> @endif
+                    @if(request('search')) <input type="hidden" name="search" value="{{ request('search') }}"> @endif
+                    @if(request('sort')) <input type="hidden" name="sort" value="{{ request('sort') }}"> @endif
+                    <h3 class="font-semibold text-gray-700 text-sm uppercase tracking-wide">Rentang Harga</h3>
+                    <div class="flex items-center gap-2">
+                        <input type="number" name="min_price" min="0" value="{{ request('min_price') }}" placeholder="Min"
+                               class="w-1/2 min-w-0 border border-gray-300 rounded-lg px-2 py-2 text-sm">
+                        <input type="number" name="max_price" min="0" value="{{ request('max_price') }}" placeholder="Maks"
+                               class="w-1/2 min-w-0 border border-gray-300 rounded-lg px-2 py-2 text-sm">
+                    </div>
+                    <label class="flex items-center gap-2 text-sm text-gray-600">
+                        <input type="checkbox" name="in_stock" value="1" {{ request()->boolean('in_stock') ? 'checked' : '' }}>
+                        Hanya yang tersedia
+                    </label>
+                    <button type="submit" class="w-full btn-primary py-2 text-sm">Terapkan Filter</button>
+                </form>
             </div>
         </aside>
 

@@ -7,6 +7,8 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ProductReviewController;
+use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -15,6 +17,7 @@ use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\ShippingController;
+use App\Http\Controllers\Admin\ShippingSettingsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -27,6 +30,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 // Produk
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
+Route::post('/products/{product}/reviews', [ProductReviewController::class, 'store'])->name('products.reviews.store')->middleware('auth');
 
 // Keranjang
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
@@ -62,8 +66,11 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{orderNumber}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{orderNumber}/reorder', [OrderController::class, 'reorder'])->name('orders.reorder');
     Route::delete('/orders/{orderNumber}', [OrderController::class, 'destroy'])->name('orders.destroy');
     Route::post('/orders/{orderNumber}/payment', [PaymentController::class, 'store'])->name('orders.payment.store');
+    Route::get('/favorites', [FavoriteController::class, 'index'])->name('favorites.index');
+    Route::post('/products/{product}/favorite', [FavoriteController::class, 'toggle'])->name('products.favorite');
 });
 
 /*
@@ -74,6 +81,8 @@ Route::middleware('auth')->group(function () {
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/settings/shipping', [ShippingSettingsController::class, 'edit'])->name('settings.shipping.edit');
+    Route::put('/settings/shipping', [ShippingSettingsController::class, 'update'])->name('settings.shipping.update');
 
     // Kategori
     Route::resource('categories', CategoryController::class);

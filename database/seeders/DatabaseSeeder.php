@@ -136,7 +136,11 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($products as $product) {
-            Product::create($product);
+            $model = Product::create($product);
+            $model->variants()->create([
+                'weight_grams' => (int) $product['weight'],
+                'price' => $product['price'],
+            ]);
         }
     }
 }

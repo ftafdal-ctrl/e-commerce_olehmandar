@@ -11,6 +11,8 @@ class Order extends Model
         'order_number',
         'status',
         'total_amount',
+        'shipping_fee',
+        'shipping_courier',
         'shipping_name',
         'shipping_phone',
         'shipping_address',
@@ -22,6 +24,7 @@ class Order extends Model
 
     protected $casts = [
         'total_amount' => 'decimal:2',
+        'shipping_fee' => 'decimal:2',
     ];
 
     public static $statusLabels = [
@@ -41,6 +44,11 @@ class Order extends Model
     public function items()
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function productReviews()
+    {
+        return $this->hasMany(ProductReview::class);
     }
 
     public function payment()

@@ -57,6 +57,7 @@
                             </button>
                             <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
                                 <a href="{{ route('orders.index') }}" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-cream-50 hover:text-mandar-600 rounded-t-lg">Pesanan Saya</a>
+                                <a href="{{ route('favorites.index') }}" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-cream-50 hover:text-mandar-600">Favorit</a>
                                 @if(Auth::user()->role === 'admin')
                                     <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-cream-50 hover:text-mandar-600">Panel Admin</a>
                                 @endif
@@ -84,6 +85,11 @@
         <div class="bg-red-50 border-l-4 border-red-500 text-red-800 px-4 py-3 max-w-7xl mx-auto w-full mt-4 rounded-r-lg flex items-center justify-between" role="alert">
             <span>{{ session('error') }}</span>
             <button onclick="this.parentElement.remove()" class="text-red-600 hover:text-red-800">&times;</button>
+        </div>
+    @endif
+    @if(session('warning'))
+        <div class="bg-amber-50 border-l-4 border-amber-500 text-amber-800 px-4 py-3 max-w-7xl mx-auto w-full mt-4 rounded-r-lg" role="alert">
+            {{ session('warning') }}
         </div>
     @endif
 

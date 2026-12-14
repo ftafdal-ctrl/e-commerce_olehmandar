@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -35,34 +36,56 @@ class CartService
     /**
      * Tambah produk ke keranjang dengan opsi berat.
      */
-    public function addItem(int $productId, int $quantity = 1, string $weightOption = '500g'): void
+    public function addItem(int $productId, int $quantity, int $variantId): int
     {
-        $product      = Product::findOrFail($productId);
+        $product      = Product::where('is_active', true)->findOrFail($productId);
+        $variant      = ProductVariant::where('product_id', $productId)->findOrFail($variantId);
         $cart         = $this->getOrCreateCart();
-        $priceAtAdd   = $product->getPriceForWeight($weightOption);
+        $priceAtAdd   = $variant->price;
 
-        // Cari item dengan produk & berat yang SAMA
+        // Cari item dengan produk & varian yang sama.
         $item = $cart->items()
             ->where('product_id', $productId)
-            ->where('weight_option', $weightOption)
+            ->where('product_variant_id', $variantId)
             ->first();
+        $quantityInOtherVariants = $cart->items()
+            ->where('product_id', $productId)
+            ->where('product_variant_id', '!=', $variantId)
+            ->sum('quantity');
+        $availableQuantity = max(0, $product->stock - $quantityInOtherVariants);
+
+        if ($availableQuantity < 1) {
+            return 0;
+        }
 
         if ($item) {
             $newQty = $item->quantity + $quantity;
-            $item->update(['quantity' => min($newQty, $product->stock)]);
+            $updatedQuantity = min($newQty, $availableQuantity);
+            $quantityAdded = max(0, $updatedQuantity - $item->quantity);
+            $item->update(['quantity' => $updatedQuantity]);
         } else {
+            $quantityToAdd = min($quantity, $availableQuantity);
+            if ($quantityToAdd < 1) {
+                return 0;
+            }
+
             $cart->items()->create([
                 'product_id'    => $productId,
-                'quantity'      => min($quantity, $product->stock),
-                'weight_option' => $weightOption,
+                'product_variant_id' => $variantId,
+                'quantity'      => $quantityToAdd,
+                'weight_label'  => $variant->weight_label,
+                'variant_weight_grams' => $variant->weight_grams,
                 'price_at_add'  => $priceAtAdd,
             ]);
+            $quantityAdded = $quantityToAdd;
         }
 
         $this->updateCartCount($cart);
+
+        return $quantityAdded;
     }
 
-    public function updateItem(int $cartItemId, int $quantity): void
+    public function updateItem(int $cartItemId, int $quantity): bool
     {
         $item = CartItem::findOrFail($cartItemId);
         $this->authorizeItem($item);
@@ -70,10 +93,26 @@ class CartService
         if ($quantity < 1) {
             $item->delete();
         } else {
-            $item->update(['quantity' => min($quantity, $item->product->stock)]);
+            $otherQuantity = $item->cart->items()
+                ->where('product_id', $item->product_id)
+                ->where('id', '!=', $item->id)
+                ->sum('quantity');
+            $availableQuantity = max(0, $item->product->stock - $otherQuantity);
+
+            if ($availableQuantity < 1) {
+                $item->delete();
+                $this->updateCartCount($item->cart);
+
+                return false;
+            }
+
+            $adjustedQuantity = min($quantity, $availableQuantity);
+            $item->update(['quantity' => $adjustedQuantity]);
         }
 
         $this->updateCartCount($item->cart);
+
+        return $quantity < 1 || $adjustedQuantity === $quantity;
     }
 
     public function removeItem(int $cartItemId): void
@@ -88,7 +127,7 @@ class CartService
     public function getCart(): ?Cart
     {
         if (Auth::check()) {
-            return Cart::with('items.product.category')
+            return Cart::with(['items.product.category', 'items.variant'])
                 ->where('user_id', Auth::id())
                 ->first();
         }
@@ -96,7 +135,7 @@ class CartService
         $sessionId = $this->request->session()->get('cart_session_id');
         if (!$sessionId) return null;
 
-        return Cart::with('items.product.category')
+        return Cart::with(['items.product.category', 'items.variant'])
             ->where('session_id', $sessionId)
             ->first();
     }

@@ -4,10 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Services\OrderNotificationService;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
 {
+    public function __construct(protected OrderNotificationService $notifications)
+    {
+    }
+
     public function index(Request $request)
     {
         $query = Order::with(['user', 'payment'])->latest();
@@ -42,8 +47,16 @@ class OrderController extends Controller
 
         $request->validate(['status' => 'required|in:pending,confirmed,processing,shipped,delivered,cancelled']);
 
+        $changed = $order->status !== $request->status;
         $order->update(['status' => $request->status]);
+        $failures = $changed
+            ? $this->notifications->send(
+                $order,
+                'Status pesanan ' . $order->order_number . ' diperbarui menjadi: ' . $order->status_label . '.'
+            )
+            : [];
 
-        return back()->with('success', 'Status pesanan berhasil diperbarui.');
+        return back()->with('success', 'Status pesanan berhasil diperbarui.')
+            ->with('warning', $failures ? implode(' ', $failures) : null);
     }
 }

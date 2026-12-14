@@ -6,9 +6,14 @@ use App\Models\Order;
 use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\OrderNotificationService;
 
 class PaymentController extends Controller
 {
+    public function __construct(protected OrderNotificationService $notifications)
+    {
+    }
+
     public function store(Request $request, string $orderNumber)
     {
         $order = Order::where('order_number', $orderNumber)
@@ -40,6 +45,16 @@ class PaymentController extends Controller
             'proof_image' => $path,
             'status' => 'pending',
         ]);
+
+        $failures = $this->notifications->send(
+            $order,
+            'Bukti pembayaran pesanan ' . $order->order_number . ' sudah diterima dan sedang menunggu verifikasi.'
+        );
+
+        if ($failures) {
+            return back()->with('success', 'Bukti pembayaran berhasil dikirim.')
+                ->with('warning', implode(' ', $failures));
+        }
 
         return back()->with('success', 'Bukti pembayaran QRIS berhasil dikirim. Admin akan memverifikasi dalam 1×24 jam.');
     }

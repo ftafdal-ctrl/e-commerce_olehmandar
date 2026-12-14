@@ -31,18 +31,39 @@
                     @error('category_id') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Harga 500 Gram (Rp) *</label>
-                    <input type="number" name="price_500g" value="{{ old('price_500g', $product?->price_500g ?? $product?->price) }}" min="0"
-                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-mandar-500 @error('price_500g') border-red-400 @enderror" required>
-                    @error('price_500g') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Harga 1 Kilo (Rp) *</label>
-                    <input type="number" name="price_1kg" value="{{ old('price_1kg', $product?->price_1kg ?? ($product?->price ? $product->price * 2 : null)) }}" min="0"
-                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-mandar-500 @error('price_1kg') border-red-400 @enderror" required>
-                    @error('price_1kg') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                <div class="sm:col-span-2">
+                    <div class="flex items-center justify-between mb-2">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Varian Berat dan Harga *</label>
+                            <p class="text-xs text-gray-400 mt-1">Tambahkan satu atau lebih pilihan. Berat diisi dalam gram.</p>
+                        </div>
+                        <button type="button" id="add-variant" class="text-sm text-mandar-600 hover:underline">+ Tambah varian</button>
+                    </div>
+                    @error('variants') <p class="mb-2 text-xs text-red-600">{{ $message }}</p> @enderror
+                    @php
+                        $variantRows = old('variants', $product
+                            ? $product->variants->map(fn ($variant) => ['weight_grams' => $variant->weight_grams, 'price' => $variant->price])->all()
+                            : [['weight_grams' => '', 'price' => '']]);
+                    @endphp
+                    <div id="variants" class="space-y-2">
+                        @foreach($variantRows as $index => $variant)
+                            <div class="variant-row grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2 items-start">
+                                <div>
+                                    <label class="block text-xs text-gray-500 mb-1">Berat (gram)</label>
+                                    <input type="number" name="variants[{{ $index }}][weight_grams]" value="{{ $variant['weight_grams'] }}" min="1"
+                                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-mandar-500" required>
+                                    @error("variants.$index.weight_grams") <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-500 mb-1">Harga (Rp)</label>
+                                    <input type="number" name="variants[{{ $index }}][price]" value="{{ $variant['price'] }}" min="0"
+                                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-mandar-500" required>
+                                    @error("variants.$index.price") <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                                </div>
+                                <button type="button" class="remove-variant mt-6 px-3 py-2 text-sm text-red-500 hover:text-red-700" aria-label="Hapus varian">Hapus</button>
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
 
                 <div>
@@ -52,11 +73,26 @@
                     @error('stock') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
+                <div class="sm:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Komposisi / Bahan</label>
+                    <textarea name="ingredients" rows="2"
+                              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-mandar-500">{{ old('ingredients', $product?->ingredients) }}</textarea>
+                    @error('ingredients') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Berat (gram)</label>
-                    <input type="text" name="weight" value="{{ old('weight', $product?->weight) }}"
-                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-mandar-500"
-                           placeholder="250">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Masa Simpan</label>
+                    <input type="text" name="shelf_life" value="{{ old('shelf_life', $product?->shelf_life) }}"
+                           placeholder="Contoh: 14 hari setelah produksi"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-mandar-500">
+                    @error('shelf_life') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Petunjuk Penyimpanan</label>
+                    <textarea name="storage_instructions" rows="2"
+                              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-mandar-500">{{ old('storage_instructions', $product?->storage_instructions) }}</textarea>
+                    @error('storage_instructions') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="sm:col-span-2">
@@ -91,4 +127,34 @@
         </form>
     </div>
 </div>
+
+<template id="variant-row-template">
+    <div class="variant-row grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2 items-start">
+        <div>
+            <label class="block text-xs text-gray-500 mb-1">Berat (gram)</label>
+            <input type="number" name="variants[__INDEX__][weight_grams]" min="1"
+                   class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-mandar-500" required>
+        </div>
+        <div>
+            <label class="block text-xs text-gray-500 mb-1">Harga (Rp)</label>
+            <input type="number" name="variants[__INDEX__][price]" min="0"
+                   class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-mandar-500" required>
+        </div>
+        <button type="button" class="remove-variant mt-6 px-3 py-2 text-sm text-red-500 hover:text-red-700" aria-label="Hapus varian">Hapus</button>
+    </div>
+</template>
+
+<script>
+let nextVariantIndex = {{ max(array_keys($variantRows) ?: [0]) + 1 }};
+const variantsContainer = document.getElementById('variants');
+document.getElementById('add-variant').addEventListener('click', () => {
+    const template = document.getElementById('variant-row-template').innerHTML;
+    variantsContainer.insertAdjacentHTML('beforeend', template.split('__INDEX__').join(nextVariantIndex++));
+});
+variantsContainer.addEventListener('click', (event) => {
+    if (event.target.closest('.remove-variant')) {
+        event.target.closest('.variant-row').remove();
+    }
+});
+</script>
 @endsection

@@ -41,6 +41,10 @@
                         <a href="{{ route('orders.show', $order->order_number) }}" class="text-sm text-mandar-600 hover:underline font-medium">
                             Lihat Detail →
                         </a>
+                        <form action="{{ route('orders.reorder', $order->order_number) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="text-sm text-mandar-600 hover:underline font-medium">Beli Lagi</button>
+                        </form>
                         @if($order->status === 'delivered')
                             <form action="{{ route('orders.destroy', $order->order_number) }}" method="POST"
                                   onsubmit="return confirm('Hapus riwayat pesanan ini? Tindakan ini tidak dapat dibatalkan.')">

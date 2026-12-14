@@ -52,8 +52,11 @@
                     </td>
                     <td class="px-4 py-3 text-gray-500">{{ $product->category->name }}</td>
                     <td class="px-4 py-3 text-xs text-mandar-600">
-                        <div>500 Gram: Rp {{ number_format($product->getPriceForWeight('500g'), 0, ',', '.') }}</div>
-                        <div>1 Kilo: Rp {{ number_format($product->getPriceForWeight('1kg'), 0, ',', '.') }}</div>
+                        @forelse($product->variants as $variant)
+                            <div>{{ $variant->weight_label }}: {{ $variant->formatted_price }}</div>
+                        @empty
+                            <div>{{ $product->formatted_price }}</div>
+                        @endforelse
                     </td>
                     <td class="px-4 py-3">
                         <span class="{{ $product->stock <= 5 ? 'text-red-500 font-semibold' : 'text-gray-700' }}">{{ $product->stock }}</span>

@@ -4,6 +4,12 @@
 
 @section('content')
 <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    @if(collect(session('notification_warnings', []))->isNotEmpty())
+        <div class="mb-6 rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
+            Pesanan berhasil dibuat, tetapi notifikasi belum terkirim:
+            {{ implode(' ', session('notification_warnings', [])) }}
+        </div>
+    @endif
 
     {{-- Success Header --}}
     <div class="text-center mb-8">
@@ -45,6 +51,10 @@
                     <span>Rp {{ number_format($item->subtotal, 0, ',', '.') }}</span>
                 </div>
             @endforeach
+            <div class="flex justify-between text-sm text-gray-600">
+                <span>Ongkir</span>
+                <span>Rp {{ number_format($order->shipping_fee, 0, ',', '.') }}</span>
+            </div>
         </div>
     </div>
 

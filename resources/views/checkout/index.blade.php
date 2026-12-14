@@ -49,6 +49,15 @@
                             @error('shipping_province') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                         </div>
                         <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Kurir *</label>
+                            <select name="shipping_courier" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm" required>
+                                @foreach(['JNE', 'J&T', 'SiCepat', 'POS Indonesia', 'Lainnya'] as $courier)
+                                    <option value="{{ $courier }}" {{ old('shipping_courier') === $courier ? 'selected' : '' }}>{{ $courier }}</option>
+                                @endforeach
+                            </select>
+                            @error('shipping_courier') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Kode Pos</label>
                             <input type="text" name="shipping_postal_code" value="{{ old('shipping_postal_code') }}"
                                    class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-mandar-500">
@@ -76,6 +85,10 @@
                             <strong>QRIS toko belum tersedia.</strong>
                         @endunless
                     </p>
+                    <p class="text-xs text-amber-700 mt-2">Ongkir yang ditampilkan adalah tarif tetap toko, bukan perhitungan real-time. Kurir akan mengonfirmasi estimasi pengiriman setelah pesanan diproses.</p>
+                    @if($errors->has('stock'))
+                        <p class="mt-3 text-sm font-medium text-red-700">{{ $errors->first('stock') }}</p>
+                    @endif
                 </div>
             </div>
 
@@ -94,6 +107,14 @@
                     </div>
 
                     <div class="border-t border-gray-100 pt-4 mb-5">
+                        <div class="flex justify-between text-sm text-gray-600 mb-2">
+                            <span>Subtotal produk</span>
+                            <span>Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="flex justify-between text-sm text-gray-600 mb-3">
+                            <span>Ongkir tetap</span>
+                            <span>Rp {{ number_format($shippingFee, 0, ',', '.') }}</span>
+                        </div>
                         <div class="flex justify-between font-bold text-lg">
                             <span>Total</span>
                             <span class="text-mandar-600">Rp {{ number_format($total, 0, ',', '.') }}</span>

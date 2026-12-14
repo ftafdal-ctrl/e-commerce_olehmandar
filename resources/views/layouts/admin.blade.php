@@ -45,6 +45,10 @@
                 </svg>
                 Produk
             </a>
+            <a href="{{ route('admin.settings.shipping.edit') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium {{ request()->routeIs('admin.settings.shipping.*') ? 'bg-mandar-600 text-white' : 'text-cream-200 hover:bg-mandar-700 hover:text-white' }} transition">
+                Ongkir
+            </a>
 
             <p class="px-3 pt-4 pb-1 text-xs font-semibold text-mandar-400 uppercase tracking-wider">Transaksi</p>
             <a href="{{ route('admin.orders.index') }}"
@@ -97,6 +101,11 @@
             <div class="mx-6 mt-4 bg-red-50 border-l-4 border-red-500 text-red-800 px-4 py-3 rounded-r-lg flex items-center justify-between">
                 <span>{{ session('error') }}</span>
                 <button onclick="this.parentElement.remove()" class="text-red-600 hover:text-red-800 ml-4">&times;</button>
+            </div>
+        @endif
+        @if(session('warning'))
+            <div class="mx-6 mt-4 bg-amber-50 border-l-4 border-amber-500 text-amber-800 px-4 py-3 rounded-r-lg">
+                {{ session('warning') }}
             </div>
         @endif
 

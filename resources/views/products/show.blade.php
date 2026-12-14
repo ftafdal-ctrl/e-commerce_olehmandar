@@ -35,10 +35,28 @@
         <div class="flex flex-col">
             <span class="text-mandar-500 font-medium text-sm mb-2">{{ $product->category->name }}</span>
             <h1 class="text-3xl font-bold text-gray-800 mb-3">{{ $product->name }}</h1>
+            <div class="flex items-center gap-3 mb-4 text-sm">
+                @if($product->reviews_count)
+                    <span class="text-amber-500 font-semibold">★ {{ number_format($product->reviews_avg_rating, 1, ',', '.') }}</span>
+                    <a href="#reviews" class="text-gray-500 hover:text-mandar-600">{{ $product->reviews_count }} ulasan</a>
+                @else
+                    <span class="text-gray-400">Belum ada ulasan</span>
+                @endif
+                @auth
+                    <form action="{{ route('products.favorite', $product) }}" method="POST" class="ml-auto">
+                        @csrf
+                        <button type="submit" class="text-sm {{ $isFavorite ? 'text-red-600' : 'text-gray-500' }}">
+                            {{ $isFavorite ? '♥ Hapus dari Favorit' : '♡ Simpan ke Favorit' }}
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="ml-auto text-sm text-mandar-600 hover:underline">Masuk untuk menyimpan favorit</a>
+                @endauth
+            </div>
 
             <div class="flex items-center gap-4 mb-4">
                 <span class="text-sm text-gray-500">Mulai dari</span>
-                <span class="text-3xl font-bold text-mandar-600">{{ $product->getFormattedPriceForWeight('500g') }}</span>
+                <span class="text-3xl font-bold text-mandar-600">Rp {{ number_format($product->variants->min('price') ?? $product->price, 0, ',', '.') }}</span>
             </div>
 
             @if($product->stock > 0)
@@ -55,6 +73,19 @@
             @endif
 
             <p class="text-gray-600 text-sm leading-relaxed mb-6">{{ $product->description }}</p>
+            @if($product->ingredients || $product->shelf_life || $product->storage_instructions)
+                <dl class="mb-6 space-y-2 rounded-lg bg-cream-50 p-4 text-sm">
+                    @if($product->ingredients)
+                        <div><dt class="font-semibold text-gray-700">Komposisi</dt><dd class="text-gray-600">{{ $product->ingredients }}</dd></div>
+                    @endif
+                    @if($product->shelf_life)
+                        <div><dt class="font-semibold text-gray-700">Masa Simpan</dt><dd class="text-gray-600">{{ $product->shelf_life }}</dd></div>
+                    @endif
+                    @if($product->storage_instructions)
+                        <div><dt class="font-semibold text-gray-700">Penyimpanan</dt><dd class="text-gray-600">{{ $product->storage_instructions }}</dd></div>
+                    @endif
+                </dl>
+            @endif
 
             @if($product->stock > 0)
                 <form action="{{ route('cart.store') }}" method="POST" class="space-y-4" id="addToCartForm">
@@ -64,21 +95,16 @@
                     {{-- Pilihan Berat --}}
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-2">Pilih Berat</label>
-                        <div class="flex gap-3">
-                            <label class="weight-option flex-1 cursor-pointer">
-                                <input type="radio" name="weight_option" value="500g" class="sr-only" checked>
-                                <div class="weight-label border-2 border-mandar-600 bg-mandar-50 rounded-xl p-3 text-center transition">
-                                    <p class="font-bold text-mandar-700 text-sm">500 Gram</p>
-                                    <p class="text-mandar-600 font-semibold text-base mt-0.5">{{ $product->getFormattedPriceForWeight('500g') }}</p>
-                                </div>
-                            </label>
-                            <label class="weight-option flex-1 cursor-pointer">
-                                <input type="radio" name="weight_option" value="1kg" class="sr-only">
-                                <div class="weight-label border-2 border-gray-200 rounded-xl p-3 text-center transition">
-                                    <p class="font-bold text-gray-700 text-sm">1 Kilo</p>
-                                    <p class="text-gray-600 font-semibold text-base mt-0.5">{{ $product->getFormattedPriceForWeight('1kg') }}</p>
-                                </div>
-                            </label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            @foreach($product->variants as $variant)
+                                <label class="weight-option flex-1 cursor-pointer">
+                                    <input type="radio" name="variant_id" value="{{ $variant->id }}" class="sr-only" {{ $loop->first ? 'checked' : '' }} required>
+                                    <div class="weight-label border-2 border-gray-200 rounded-xl p-3 text-center transition">
+                                        <p class="font-bold text-gray-700 text-sm">{{ $variant->weight_label }}</p>
+                                        <p class="text-gray-600 font-semibold text-base mt-0.5">{{ $variant->formatted_price }}</p>
+                                    </div>
+                                </label>
+                            @endforeach
                         </div>
                     </div>
 
@@ -109,6 +135,58 @@
                     Stok Habis
                 </button>
             @endif
+
+            <section id="reviews" class="mt-14">
+                <h2 class="text-xl font-bold text-mandar-700 mb-5">Ulasan Pembeli</h2>
+                @if($errors->any())
+                    <div class="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ $errors->first() }}</div>
+                @endif
+                @if($reviewableOrders->isNotEmpty())
+                    <form action="{{ route('products.reviews.store', $product) }}" method="POST" enctype="multipart/form-data" class="card p-5 mb-6">
+                        @csrf
+                        <label for="review-order" class="block text-sm font-medium text-gray-700 mb-2">Pilih pesanan yang sudah diterima</label>
+                        <select id="review-order" name="order_id" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-3" required>
+                            @foreach($reviewableOrders as $reviewOrder)
+                                <option value="{{ $reviewOrder->id }}">{{ $reviewOrder->order_number }}</option>
+                            @endforeach
+                        </select>
+                        <label for="review-rating" class="block text-sm font-medium text-gray-700 mb-2">Penilaian</label>
+                        <select id="review-rating" name="rating" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-3" required>
+                            <option value="5">★★★★★ - Sangat puas</option>
+                            <option value="4">★★★★☆ - Puas</option>
+                            <option value="3">★★★☆☆ - Cukup</option>
+                            <option value="2">★★☆☆☆ - Kurang puas</option>
+                            <option value="1">★☆☆☆☆ - Tidak puas</option>
+                        </select>
+                        <textarea name="comment" rows="3" maxlength="2000" placeholder="Ceritakan pengalaman Anda (opsional)"
+                                  class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-3">{{ old('comment') }}</textarea>
+                        <label for="review-image" class="block text-sm font-medium text-gray-700 mb-2">Foto produk (opsional)</label>
+                        <input id="review-image" type="file" name="image" accept="image/jpeg,image/png,image/webp"
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-3">
+                        @error('image') <p class="mb-3 text-xs text-red-600">{{ $message }}</p> @enderror
+                        <button type="submit" class="btn-primary">Kirim Ulasan</button>
+                    </form>
+                @endif
+
+                @forelse($product->reviews as $review)
+                    <article class="card p-5 mb-3">
+                        <div class="flex items-center justify-between">
+                            <p class="font-semibold text-gray-800">{{ $review->user->name }}</p>
+                            <span class="text-amber-500">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
+                        </div>
+                        <p class="text-xs text-green-700 mt-1">Pembelian terverifikasi</p>
+                        @if($review->comment)
+                            <p class="text-sm text-gray-600 mt-2">{{ $review->comment }}</p>
+                        @endif
+                        @if($review->image)
+                            <img src="{{ asset('storage/' . $review->image) }}" alt="Foto ulasan dari {{ $review->user->name }}"
+                                 class="mt-3 max-h-64 rounded-lg object-cover">
+                        @endif
+                    </article>
+                @empty
+                    <p class="text-sm text-gray-500">Belum ada ulasan untuk produk ini.</p>
+                @endforelse
+            </section>
         </div>
     </div>
 

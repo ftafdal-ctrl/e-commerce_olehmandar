@@ -4,11 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
+use App\Services\OrderNotificationService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class PaymentController extends Controller
 {
+    public function __construct(protected OrderNotificationService $notifications)
+    {
+    }
+
     public function confirm(Payment $payment)
     {
         $payment->update([
@@ -17,8 +21,13 @@ class PaymentController extends Controller
         ]);
 
         $payment->order->update(['status' => 'processing']);
+        $failures = $this->notifications->send(
+            $payment->order,
+            'Pembayaran pesanan ' . $payment->order->order_number . ' telah dikonfirmasi. Pesanan sedang diproses.'
+        );
 
-        return back()->with('success', 'Pembayaran berhasil dikonfirmasi. Pesanan masuk ke proses.');
+        return back()->with('success', 'Pembayaran berhasil dikonfirmasi. Pesanan masuk ke proses.')
+            ->with('warning', $failures ? implode(' ', $failures) : null);
     }
 
     public function reject(Request $request, Payment $payment)
@@ -30,6 +39,12 @@ class PaymentController extends Controller
             'rejection_reason' => $request->rejection_reason,
         ]);
 
-        return back()->with('success', 'Pembayaran ditolak. Pembeli akan diberitahu.');
+        $failures = $this->notifications->send(
+            $payment->order,
+            'Bukti pembayaran pesanan ' . $payment->order->order_number . ' ditolak. Alasan: ' . $request->rejection_reason
+        );
+
+        return back()->with('success', 'Pembayaran ditolak.')
+            ->with('warning', $failures ? implode(' ', $failures) : null);
     }
 }

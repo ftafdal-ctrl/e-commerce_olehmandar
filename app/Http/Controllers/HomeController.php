@@ -9,7 +9,7 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $featuredProducts = Product::with('category')
+        $featuredProducts = Product::with(['category', 'variants'])
             ->where('is_active', true)
             ->where('stock', '>', 0)
             ->latest()

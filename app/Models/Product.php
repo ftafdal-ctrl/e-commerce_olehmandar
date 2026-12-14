@@ -14,6 +14,9 @@ class Product extends Model
         'name',
         'slug',
         'description',
+        'ingredients',
+        'shelf_life',
+        'storage_instructions',
         'price',
         'price_500g',
         'price_1kg',
@@ -35,6 +38,11 @@ class Product extends Model
         return $this->belongsTo(Category::class);
     }
 
+    public function variants()
+    {
+        return $this->hasMany(ProductVariant::class)->orderBy('weight_grams');
+    }
+
     public function cartItems()
     {
         return $this->hasMany(CartItem::class);
@@ -43,6 +51,16 @@ class Product extends Model
     public function orderItems()
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function reviews()
+    {
+        return $this->hasMany(ProductReview::class)->with('user')->latest();
+    }
+
+    public function favorites()
+    {
+        return $this->belongsToMany(User::class, 'product_favorites')->withTimestamps();
     }
 
     public function getFormattedPriceAttribute(): string

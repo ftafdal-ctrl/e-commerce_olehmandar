@@ -40,6 +40,16 @@ class User extends Authenticatable
         return $this->hasMany(Order::class);
     }
 
+    public function favoriteProducts()
+    {
+        return $this->belongsToMany(Product::class, 'product_favorites')->withTimestamps();
+    }
+
+    public function productReviews()
+    {
+        return $this->hasMany(ProductReview::class);
+    }
+
     public function cart()
     {
         return $this->hasOne(Cart::class);

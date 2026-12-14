@@ -8,12 +8,14 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Product::with('category');
+        $query = Product::with(['category', 'variants']);
 
         if ($request->filled('category')) {
             $query->where('category_id', $request->category);
@@ -40,15 +42,20 @@ class ProductController extends Controller
             'category_id' => 'required|exists:categories,id',
             'name'        => 'required|string|max:200',
             'description' => 'nullable|string',
-            'price_500g'  => 'required|numeric|min:0',
-            'price_1kg'   => 'required|numeric|min:0',
+            'ingredients' => 'nullable|string|max:5000',
+            'shelf_life' => 'nullable|string|max:150',
+            'storage_instructions' => 'nullable|string|max:2000',
+            'variants'    => 'required|array|min:1',
+            'variants.*.weight_grams' => 'required|integer|min:1|distinct',
+            'variants.*.price' => 'required|numeric|min:0',
             'stock'       => 'required|integer|min:0',
-            'weight'      => 'nullable|string|max:20',
             'image'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
             'is_active'   => 'boolean',
         ]);
 
-        $validated['price'] = $validated['price_500g'];
+        $variants = $validated['variants'];
+        unset($validated['variants']);
+        $validated['price'] = collect($variants)->min('price');
         $validated['slug']      = Str::slug($validated['name']) . '-' . Str::random(4);
         $validated['is_active'] = $request->boolean('is_active', true);
 
@@ -56,7 +63,10 @@ class ProductController extends Controller
             $validated['image'] = $request->file('image')->store('products', 'public');
         }
 
-        Product::create($validated);
+        DB::transaction(function () use ($validated, $variants) {
+            $product = Product::create($validated);
+            $product->variants()->createMany($variants);
+        });
 
         return redirect()->route('admin.products.index')->with('success', 'Produk berhasil ditambahkan.');
     }
@@ -64,6 +74,7 @@ class ProductController extends Controller
     public function edit(Product $product)
     {
         $categories = Category::all();
+        $product->load('variants');
         return view('admin.products.form', compact('product', 'categories'));
     }
 
@@ -73,15 +84,20 @@ class ProductController extends Controller
             'category_id' => 'required|exists:categories,id',
             'name'        => 'required|string|max:200',
             'description' => 'nullable|string',
-            'price_500g'  => 'required|numeric|min:0',
-            'price_1kg'   => 'required|numeric|min:0',
+            'ingredients' => 'nullable|string|max:5000',
+            'shelf_life' => 'nullable|string|max:150',
+            'storage_instructions' => 'nullable|string|max:2000',
+            'variants'    => 'required|array|min:1',
+            'variants.*.weight_grams' => 'required|integer|min:1|distinct',
+            'variants.*.price' => 'required|numeric|min:0',
             'stock'       => 'required|integer|min:0',
-            'weight'      => 'nullable|string|max:20',
             'image'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
             'is_active'   => 'boolean',
         ]);
 
-        $validated['price'] = $validated['price_500g'];
+        $variants = $validated['variants'];
+        unset($validated['variants']);
+        $validated['price'] = collect($variants)->min('price');
         $validated['is_active'] = $request->boolean('is_active');
 
         if ($request->hasFile('image')) {
@@ -89,7 +105,11 @@ class ProductController extends Controller
             $validated['image'] = $request->file('image')->store('products', 'public');
         }
 
-        $product->update($validated);
+        DB::transaction(function () use ($product, $validated, $variants) {
+            $product->update($validated);
+            $product->variants()->delete();
+            $product->variants()->createMany($variants);
+        });
 
         return redirect()->route('admin.products.index')->with('success', 'Produk berhasil diperbarui.');
     }
@@ -97,7 +117,26 @@ class ProductController extends Controller
     public function destroy(Product $product)
     {
         if ($product->image) Storage::disk('public')->delete($product->image);
+        $reviewImages = $product->reviews()->whereNotNull('image')->pluck('image');
         $product->delete();
+
+        $failedReviewImages = [];
+        foreach ($reviewImages as $image) {
+            if (! Storage::disk('public')->delete($image)) {
+                $failedReviewImages[] = $image;
+            }
+        }
+
+        if ($failedReviewImages) {
+            Log::warning('Could not delete product review photos after product deletion.', [
+                'product_id' => $product->id,
+                'images' => $failedReviewImages,
+            ]);
+
+            return redirect()->route('admin.products.index')
+                ->with('warning', 'Produk dihapus, tetapi sebagian foto ulasan gagal dihapus.');
+        }
+
         return redirect()->route('admin.products.index')->with('success', 'Produk berhasil dihapus.');
     }
 }

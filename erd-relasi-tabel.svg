@@ -1,0 +1,247 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1650" viewBox="0 0 2200 1650">
+  <defs>
+    <style>
+      .title { font: 700 34px Arial, sans-serif; fill: #172033; }
+      .subtitle { font: 400 16px Arial, sans-serif; fill: #64748b; }
+      .table-name { font: 700 21px Arial, sans-serif; fill: #ffffff; }
+      .field { font: 400 15px Consolas, monospace; fill: #334155; }
+      .pk { font: 700 15px Consolas, monospace; fill: #b45309; }
+      .fk { font: 700 15px Consolas, monospace; fill: #2563eb; }
+      .line { fill: none; stroke: #64748b; stroke-width: 3; }
+      .many { fill: #64748b; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; }
+      .header { fill: #1d4ed8; }
+      .header-alt { fill: #0f766e; }
+    </style>
+  </defs>
+
+  <rect width="2200" height="1650" fill="#f8fafc"/>
+  <text x="1100" y="58" text-anchor="middle" class="title">Entity Relationship Diagram - Toko Oleh-Oleh Mandar</text>
+  <text x="1100" y="88" text-anchor="middle" class="subtitle">Relasi tabel berdasarkan migration dan model Laravel</text>
+
+  <!-- USERS -->
+  <g>
+    <rect x="80" y="130" width="390" height="500" rx="12" class="card"/>
+    <rect x="80" y="130" width="390" height="50" rx="12" class="header"/>
+    <rect x="80" y="168" width="390" height="12" class="header"/>
+    <text x="275" y="162" text-anchor="middle" class="table-name">USERS</text>
+    <line x1="80" y1="180" x2="470" y2="180" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="105" y="215" class="pk">PK  id  BIGINT</text>
+    <text x="105" y="250" class="field">name  VARCHAR</text>
+    <text x="105" y="285" class="field">email  VARCHAR UNIQUE</text>
+    <text x="105" y="320" class="field">email_verified_at  TIMESTAMP NULL</text>
+    <text x="105" y="355" class="field">password  VARCHAR</text>
+    <text x="105" y="390" class="field">phone  VARCHAR NULL</text>
+    <text x="105" y="425" class="field">address  TEXT NULL</text>
+    <text x="105" y="460" class="field">role  ENUM(user, admin)</text>
+    <text x="105" y="495" class="field">remember_token  VARCHAR NULL</text>
+    <text x="105" y="530" class="field">created_at  TIMESTAMP</text>
+    <text x="105" y="565" class="field">updated_at  TIMESTAMP</text>
+  </g>
+
+  <!-- CATEGORIES -->
+  <g>
+    <rect x="905" y="130" width="390" height="360" rx="12" class="card"/>
+    <rect x="905" y="130" width="390" height="50" rx="12" class="header-alt"/>
+    <rect x="905" y="168" width="390" height="12" class="header-alt"/>
+    <text x="1100" y="162" text-anchor="middle" class="table-name">CATEGORIES</text>
+    <line x1="905" y1="180" x2="1295" y2="180" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="930" y="215" class="pk">PK  id  BIGINT</text>
+    <text x="930" y="250" class="field">name  VARCHAR</text>
+    <text x="930" y="285" class="field">slug  VARCHAR UNIQUE</text>
+    <text x="930" y="320" class="field">image  VARCHAR NULL</text>
+    <text x="930" y="355" class="field">description  TEXT NULL</text>
+    <text x="930" y="390" class="field">created_at  TIMESTAMP</text>
+    <text x="930" y="425" class="field">updated_at  TIMESTAMP</text>
+  </g>
+
+  <!-- PRODUCTS -->
+  <g>
+    <rect x="1730" y="130" width="390" height="570" rx="12" class="card"/>
+    <rect x="1730" y="130" width="390" height="50" rx="12" class="header-alt"/>
+    <rect x="1730" y="168" width="390" height="12" class="header-alt"/>
+    <text x="1925" y="162" text-anchor="middle" class="table-name">PRODUCTS</text>
+    <line x1="1730" y1="180" x2="2120" y2="180" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="1755" y="215" class="pk">PK  id  BIGINT</text>
+    <text x="1755" y="250" class="fk">FK  category_id  BIGINT</text>
+    <text x="1755" y="285" class="field">name  VARCHAR</text>
+    <text x="1755" y="320" class="field">slug  VARCHAR UNIQUE</text>
+    <text x="1755" y="355" class="field">description  TEXT NULL</text>
+    <text x="1755" y="390" class="field">price  DECIMAL(12,2)</text>
+    <text x="1755" y="425" class="field">price_500g  DECIMAL(12,2) NULL</text>
+    <text x="1755" y="460" class="field">price_1kg  DECIMAL(12,2) NULL</text>
+    <text x="1755" y="495" class="field">stock  INTEGER</text>
+    <text x="1755" y="530" class="field">weight  VARCHAR NULL</text>
+    <text x="1755" y="565" class="field">image  VARCHAR NULL</text>
+    <text x="1755" y="600" class="field">is_active  BOOLEAN</text>
+    <text x="1755" y="635" class="field">created_at  TIMESTAMP</text>
+    <text x="1755" y="670" class="field">updated_at  TIMESTAMP</text>
+  </g>
+
+  <!-- CARTS -->
+  <g>
+    <rect x="80" y="790" width="390" height="330" rx="12" class="card"/>
+    <rect x="80" y="790" width="390" height="50" rx="12" class="header-alt"/>
+    <rect x="80" y="828" width="390" height="12" class="header-alt"/>
+    <text x="275" y="822" text-anchor="middle" class="table-name">CARTS</text>
+    <line x1="80" y1="840" x2="470" y2="840" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="105" y="875" class="pk">PK  id  BIGINT</text>
+    <text x="105" y="910" class="fk">FK  user_id  BIGINT NULL</text>
+    <text x="105" y="945" class="field">session_id  VARCHAR NULL</text>
+    <text x="105" y="980" class="field">created_at  TIMESTAMP</text>
+    <text x="105" y="1015" class="field">updated_at  TIMESTAMP</text>
+  </g>
+
+  <!-- CART ITEMS -->
+  <g>
+    <rect x="555" y="790" width="390" height="390" rx="12" class="card"/>
+    <rect x="555" y="790" width="390" height="50" rx="12" class="header"/>
+    <rect x="555" y="828" width="390" height="12" class="header"/>
+    <text x="750" y="822" text-anchor="middle" class="table-name">CART_ITEMS</text>
+    <line x1="555" y1="840" x2="945" y2="840" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="580" y="875" class="pk">PK  id  BIGINT</text>
+    <text x="580" y="910" class="fk">FK  cart_id  BIGINT</text>
+    <text x="580" y="945" class="fk">FK  product_id  BIGINT</text>
+    <text x="580" y="980" class="field">quantity  INTEGER</text>
+    <text x="580" y="1015" class="field">weight_option  ENUM(500g,1kg)</text>
+    <text x="580" y="1050" class="field">price_at_add  DECIMAL(12,2) NULL</text>
+    <text x="580" y="1085" class="field">created_at  TIMESTAMP</text>
+    <text x="580" y="1120" class="field">updated_at  TIMESTAMP</text>
+  </g>
+
+  <!-- ORDERS -->
+  <g>
+    <rect x="1040" y="790" width="390" height="570" rx="12" class="card"/>
+    <rect x="1040" y="790" width="390" height="50" rx="12" class="header"/>
+    <rect x="1040" y="828" width="390" height="12" class="header"/>
+    <text x="1235" y="822" text-anchor="middle" class="table-name">ORDERS</text>
+    <line x1="1040" y1="840" x2="1430" y2="840" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="1065" y="875" class="pk">PK  id  BIGINT</text>
+    <text x="1065" y="910" class="fk">FK  user_id  BIGINT</text>
+    <text x="1065" y="945" class="field">order_number  VARCHAR UNIQUE</text>
+    <text x="1065" y="980" class="field">status  ENUM</text>
+    <text x="1065" y="1015" class="field">total_amount  DECIMAL(12,2)</text>
+    <text x="1065" y="1050" class="field">shipping_name  VARCHAR</text>
+    <text x="1065" y="1085" class="field">shipping_phone  VARCHAR</text>
+    <text x="1065" y="1120" class="field">shipping_address  TEXT</text>
+    <text x="1065" y="1155" class="field">shipping_city  VARCHAR NULL</text>
+    <text x="1065" y="1190" class="field">shipping_province  VARCHAR NULL</text>
+    <text x="1065" y="1225" class="field">shipping_postal_code  VARCHAR NULL</text>
+    <text x="1065" y="1260" class="field">notes  TEXT NULL</text>
+    <text x="1065" y="1295" class="field">created_at  TIMESTAMP</text>
+    <text x="1065" y="1330" class="field">updated_at  TIMESTAMP</text>
+  </g>
+
+  <!-- ORDER ITEMS -->
+  <g>
+    <rect x="1730" y="790" width="390" height="430" rx="12" class="card"/>
+    <rect x="1730" y="790" width="390" height="50" rx="12" class="header-alt"/>
+    <rect x="1730" y="828" width="390" height="12" class="header-alt"/>
+    <text x="1925" y="822" text-anchor="middle" class="table-name">ORDER_ITEMS</text>
+    <line x1="1730" y1="840" x2="2120" y2="840" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="1755" y="875" class="pk">PK  id  BIGINT</text>
+    <text x="1755" y="910" class="fk">FK  order_id  BIGINT</text>
+    <text x="1755" y="945" class="fk">FK  product_id  BIGINT NULL</text>
+    <text x="1755" y="980" class="field">product_name  VARCHAR</text>
+    <text x="1755" y="1015" class="field">product_price  DECIMAL(12,2)</text>
+    <text x="1755" y="1050" class="field">quantity  INTEGER</text>
+    <text x="1755" y="1085" class="field">weight_option  ENUM(500g,1kg)</text>
+    <text x="1755" y="1120" class="field">subtotal  DECIMAL(12,2)</text>
+    <text x="1755" y="1155" class="field">created_at  TIMESTAMP</text>
+    <text x="1755" y="1190" class="field">updated_at  TIMESTAMP</text>
+  </g>
+
+  <!-- PAYMENTS -->
+  <g>
+    <rect x="555" y="1390" width="390" height="220" rx="12" class="card"/>
+    <rect x="555" y="1390" width="390" height="50" rx="12" class="header"/>
+    <rect x="555" y="1428" width="390" height="12" class="header"/>
+    <text x="750" y="1422" text-anchor="middle" class="table-name">PAYMENTS</text>
+    <line x1="555" y1="1440" x2="945" y2="1440" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="580" y="1475" class="pk">PK  id  BIGINT</text>
+    <text x="580" y="1510" class="fk">FK  order_id  BIGINT</text>
+    <text x="580" y="1545" class="field">payment_method, bank_name, amount</text>
+    <text x="580" y="1580" class="field">status, proof_image, confirmed_at</text>
+  </g>
+
+  <!-- SHIPPING STATUSES -->
+  <g>
+    <rect x="1040" y="1390" width="390" height="220" rx="12" class="card"/>
+    <rect x="1040" y="1390" width="390" height="50" rx="12" class="header-alt"/>
+    <rect x="1040" y="1428" width="390" height="12" class="header-alt"/>
+    <text x="1235" y="1422" text-anchor="middle" class="table-name">SHIPPING_STATUSES</text>
+    <line x1="1040" y1="1440" x2="1430" y2="1440" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="1065" y="1475" class="pk">PK  id  BIGINT</text>
+    <text x="1065" y="1510" class="fk">FK  order_id  BIGINT</text>
+    <text x="1065" y="1545" class="fk">FK  updated_by  BIGINT NULL</text>
+    <text x="1065" y="1580" class="field">status, tracking_number, courier</text>
+  </g>
+
+  <!-- RELATIONSHIP LINES -->
+  <!-- users 1 to many carts -->
+  <path d="M275 630 L275 790" class="line"/>
+  <text x="290" y="690" class="field">1</text>
+  <text x="290" y="760" class="field">N</text>
+
+  <!-- carts 1 to many cart_items -->
+  <path d="M470 955 L555 955" class="line"/>
+  <text x="485" y="940" class="field">1</text>
+  <text x="535" y="940" class="field">N</text>
+
+  <!-- users 1 to many orders -->
+  <path d="M470 380 C680 380 820 730 1040 820" class="line"/>
+  <text x="500" y="395" class="field">1</text>
+  <text x="1015" y="805" class="field">N</text>
+
+  <!-- category 1 to many products -->
+  <path d="M1295 310 L1730 310" class="line"/>
+  <text x="1310" y="295" class="field">1</text>
+  <text x="1705" y="295" class="field">N</text>
+
+  <!-- product 1 to many cart_items -->
+  <path d="M1730 500 C1450 500 1120 740 945 875" class="line"/>
+  <text x="1710" y="490" class="field">1</text>
+  <text x="950" y="860" class="field">N</text>
+
+  <!-- product 1 to many order_items -->
+  <path d="M1925 700 L1925 790" class="line"/>
+  <text x="1940" y="735" class="field">1</text>
+  <text x="1940" y="770" class="field">N</text>
+
+  <!-- orders 1 to many order_items -->
+  <path d="M1430 990 L1730 990" class="line"/>
+  <text x="1445" y="975" class="field">1</text>
+  <text x="1705" y="975" class="field">N</text>
+
+  <!-- orders 1 to one payment -->
+  <path d="M1040 1250 C950 1250 845 1340 750 1390" class="line"/>
+  <text x="1020" y="1265" class="field">1</text>
+  <text x="755" y="1375" class="field">1</text>
+
+  <!-- orders 1 to many shipping statuses -->
+  <path d="M1235 1360 L1235 1390" class="line"/>
+  <text x="1250" y="1375" class="field">1</text>
+  <text x="1250" y="1405" class="field">N</text>
+
+  <!-- users 1 to many shipping status updates -->
+  <path d="M470 500 C650 500 760 550 800 1390 L1040 1530" class="line"/>
+  <text x="485" y="515" class="field">1</text>
+  <text x="1015" y="1530" class="field">N</text>
+
+  <!-- Legend and PK/FK note -->
+  <g>
+    <rect x="80" y="1390" width="390" height="70" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="105" y="1420" class="pk">PK = Primary Key</text>
+    <text x="105" y="1445" class="fk">FK = Foreign Key</text>
+  </g>
+
+  <!-- Crowfoot symbols represented with terminal circles -->
+  <circle cx="275" cy="630" r="7" fill="#64748b"/>
+  <circle cx="275" cy="790" r="7" fill="#64748b"/>
+  <circle cx="470" cy="955" r="7" fill="#64748b"/>
+  <circle cx="555" cy="955" r="7" fill="#64748b"/>
+  <circle cx="1295" cy="310" r="7" fill="#64748b"/>
+  <circle cx="1730" cy="310" r="7" fill="#64748b"/>
+  <circle cx="1430" cy="990" r="7" fill="#64748b"/>
+  <circle cx="1730" cy="990" r="7" fill="#64748b"/>
+</svg>

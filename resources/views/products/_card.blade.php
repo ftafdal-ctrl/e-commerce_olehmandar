@@ -18,11 +18,16 @@
         <a href="{{ route('products.show', $product->slug) }}" class="block">
             <h3 class="font-semibold text-gray-800 text-sm leading-snug hover:text-mandar-600 transition line-clamp-2">{{ $product->name }}</h3>
         </a>
+        @if(($product->reviews_count ?? 0) > 0)
+            <p class="text-xs text-amber-600 mt-1">★ {{ number_format($product->reviews_avg_rating, 1, ',', '.') }} ({{ $product->reviews_count }})</p>
+        @endif
 
-        {{-- Harga berdasarkan pilihan berat --}}
         <div class="mt-2 space-y-0.5">
-            <p class="text-xs text-gray-500">500 Gram: <span class="font-semibold text-mandar-600">{{ $product->getFormattedPriceForWeight('500g') }}</span></p>
-            <p class="text-xs text-gray-500">1 Kilo: <span class="font-semibold text-mandar-600">{{ $product->getFormattedPriceForWeight('1kg') }}</span></p>
+            @forelse($product->variants as $variant)
+                <p class="text-xs text-gray-500">{{ $variant->weight_label }}: <span class="font-semibold text-mandar-600">{{ $variant->formatted_price }}</span></p>
+            @empty
+                <p class="text-xs text-gray-500">Harga: <span class="font-semibold text-mandar-600">{{ $product->formatted_price }}</span></p>
+            @endforelse
         </div>
 
         @if($product->stock > 0)

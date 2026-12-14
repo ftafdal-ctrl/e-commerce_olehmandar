@@ -5,12 +5,17 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\ShippingStatus;
+use App\Services\OrderNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 
 class ShippingController extends Controller
 {
+    public function __construct(protected OrderNotificationService $notifications)
+    {
+    }
+
     public function store(Request $request, string $orderNumber)
     {
         $order = Order::where('order_number', $orderNumber)->firstOrFail();
@@ -35,6 +40,15 @@ class ShippingController extends Controller
             'status' => $validated['status'] === 'delivered' ? 'delivered' : 'shipped',
         ]);
 
-        return back()->with('success', 'Status pengiriman berhasil ditambahkan.');
+        $failures = $this->notifications->send(
+            $order,
+            'Pembaruan pengiriman pesanan ' . $order->order_number . ': '
+                . ShippingStatus::STATUSES[$validated['status']]
+                . ($validated['tracking_number'] ? '. Nomor resi: ' . $validated['tracking_number'] : '')
+                . '.'
+        );
+
+        return back()->with('success', 'Status pengiriman berhasil ditambahkan.')
+            ->with('warning', $failures ? implode(' ', $failures) : null);
     }
 }

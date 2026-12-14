@@ -7,6 +7,20 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## olehMandar Store Setup
+
+After pulling the latest changes, run database migrations:
+
+```sh
+php artisan migrate
+```
+
+In the admin panel, open **Ongkir** to set the store's flat shipping fee. Buyers choose a courier at checkout; courier rates and delivery estimates are not live API quotes.
+
+Products can include multiple weight/price variants, ingredients, shelf life, and storage instructions. Product reviews are limited to delivered purchases. Inventory is shared across all weight variants of the same product.
+
+Email order notifications use the configured Laravel mail transport. To enable WhatsApp notifications, configure `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_GRAPH_VERSION`, and `WHATSAPP_ORDER_TEMPLATE` in the server's environment. The template must be approved in WhatsApp Business and contain two body text parameters: the customer's name and the order update. Set `WHATSAPP_TEMPLATE_LANGUAGE` if the approved template language is not Indonesian (`id`). Never commit real access tokens.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

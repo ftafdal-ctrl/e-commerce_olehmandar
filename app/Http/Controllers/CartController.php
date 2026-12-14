@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\CartService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CartController extends Controller
 {
@@ -26,14 +27,28 @@ class CartController extends Controller
         $request->validate([
             'product_id'    => 'required|exists:products,id',
             'quantity'      => 'required|integer|min:1',
-            'weight_option' => 'required|in:500g,1kg',
+            'variant_id'    => [
+                'required',
+                'integer',
+                Rule::exists('product_variants', 'id')->where('product_id', $request->input('product_id')),
+            ],
         ]);
 
-        $this->cartService->addItem(
+        $added = $this->cartService->addItem(
             $request->product_id,
             $request->quantity,
-            $request->weight_option
+            $request->variant_id
         );
+
+        if ($added === 0) {
+            return back()->with('error', 'Stok produk sudah habis.');
+        }
+
+        if ($added < $request->quantity) {
+            return back()
+                ->with('success', $added . ' produk ditambahkan ke keranjang.')
+                ->with('warning', 'Jumlah disesuaikan dengan stok yang tersedia.');
+        }
 
         return back()->with('success', 'Produk berhasil ditambahkan ke keranjang!');
     }
@@ -42,7 +57,11 @@ class CartController extends Controller
     {
         $request->validate(['quantity' => 'required|integer|min:0']);
 
-        $this->cartService->updateItem($id, $request->quantity);
+        $updated = $this->cartService->updateItem($id, $request->quantity);
+
+        if (! $updated) {
+            return back()->with('warning', 'Jumlah keranjang disesuaikan dengan stok yang tersedia.');
+        }
 
         return back()->with('success', 'Keranjang diperbarui.');
     }

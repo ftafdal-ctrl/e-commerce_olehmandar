@@ -37,6 +37,10 @@
                     @endforeach
                 </div>
                 <div class="border-t border-gray-100 mt-2 pt-3 flex justify-between font-bold">
+                    <span>Ongkir</span>
+                    <span class="text-gray-700">Rp {{ number_format($order->shipping_fee, 0, ',', '.') }}</span>
+                </div>
+                <div class="pt-3 flex justify-between font-bold">
                     <span>Total</span>
                     <span class="text-mandar-600">{{ $order->formatted_total }}</span>
                 </div>
@@ -99,6 +103,7 @@
             {{-- Alamat --}}
             <div class="card p-5">
                 <h2 class="font-bold text-gray-700 mb-3 text-sm">Alamat Pengiriman</h2>
+                <p class="text-sm text-mandar-600">Kurir: {{ $order->shipping_courier ?: 'Belum dipilih' }}</p>
                 <p class="font-semibold text-gray-800 text-sm">{{ $order->shipping_name }}</p>
                 <p class="text-sm text-gray-600">{{ $order->shipping_phone }}</p>
                 <p class="text-sm text-gray-500 mt-1">{{ $order->shipping_address }}, {{ $order->shipping_city }}, {{ $order->shipping_province }} {{ $order->shipping_postal_code }}</p>
@@ -130,6 +135,12 @@
                                 </div>
                             @endforeach
                         </div>
+                        @if($order->items->isNotEmpty())
+                            <form action="{{ route('orders.reorder', $order->order_number) }}" method="POST" class="mt-6">
+                                @csrf
+                                <button type="submit" class="btn-primary">Beli Lagi</button>
+                            </form>
+                        @endif
                     </div>
                 </div>
             @endif

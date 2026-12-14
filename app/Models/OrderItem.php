@@ -13,12 +13,14 @@ class OrderItem extends Model
         'product_price',
         'quantity',
         'weight_option',
+        'variant_weight_grams',
         'subtotal',
     ];
 
     protected $casts = [
         'product_price' => 'decimal:2',
         'subtotal'      => 'decimal:2',
+        'variant_weight_grams' => 'integer',
     ];
 
     public function order()
